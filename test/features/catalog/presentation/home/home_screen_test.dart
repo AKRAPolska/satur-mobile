@@ -20,8 +20,27 @@ class _FakeCatalog implements CatalogRepository {
   Future<Result<ProductListPage, CatalogFailure>> fetchProducts({
     required int page,
     int itemsPerPage = 20,
-  }) async =>
-      result;
+    String? filter,
+  }) async {
+    return result.when(
+      success: (pageResult) {
+        final items = switch (filter) {
+          'newest' => pageResult.items.take(1).toList(),
+          'discounted' => pageResult.items.skip(1).toList(),
+          _ => pageResult.items,
+        };
+        return Success(
+          ProductListPage(
+            items: items,
+            page: pageResult.page,
+            hasMore: pageResult.hasMore,
+            totalItems: pageResult.totalItems,
+          ),
+        );
+      },
+      failure: (error) => Failure(error),
+    );
+  }
 
   @override
   Future<Result<ProductDetail, CatalogFailure>> fetchProduct(String code) {

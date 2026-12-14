@@ -7,6 +7,7 @@ abstract interface class CatalogRepository {
   Future<Result<ProductListPage, CatalogFailure>> fetchProducts({
     required int page,
     int itemsPerPage = 20,
+    String? filter,
   });
 
   Future<Result<ProductDetail, CatalogFailure>> fetchProduct(String code);

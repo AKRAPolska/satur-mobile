@@ -1,5 +1,6 @@
 import 'package:satur_app/core/network/api_client.dart';
 import 'package:satur_app/core/network/api_failure.dart';
+import 'package:satur_app/core/network/sylius_media.dart';
 import 'package:satur_app/core/result/result.dart';
 import 'package:satur_app/features/cart/domain/cart.dart';
 import 'package:satur_app/features/cart/domain/cart_failure.dart';
@@ -250,7 +251,10 @@ final class HttpCartRepository implements CartRepository {
 
   Future<String?> _productImage(Object? productIri) async {
     if (productIri is! String || productIri.isEmpty) return null;
-    final product = await _api.get<Map<String, dynamic>>(productIri, decode: _asMap);
+    final product = await _api.get<Map<String, dynamic>>(
+      syliusThumbnailPath(productIri),
+      decode: _asMap,
+    );
     switch (product) {
       case Failure():
         return null;

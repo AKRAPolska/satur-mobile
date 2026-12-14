@@ -10,38 +10,52 @@ import 'package:satur_app/features/catalog/domain/catalog_failure.dart';
 import 'package:satur_app/features/catalog/domain/product_detail.dart';
 
 void main() {
-  test('fetchProducts maps hydra members and variant prices', () async {
+  ApiClient clientWith(Map<String, Object> jsonByPath) {
+    return ApiClient(
+      httpClient: MockClient((request) async {
+        final body = jsonByPath[request.url.path];
+        if (body == null) return http.Response('not found', 404);
+        return http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+      baseUrl: 'http://example.test',
+    );
+  }
+
+  Map<String, Object> productCollection() {
+    return {
+      'hydra:member': [
+        {
+          'code': '58288',
+          'name': 'Maxi Cosi',
+          'averageRating': 4.5,
+          'createdAt': '2026-11-01T10:00:00+00:00',
+          'defaultVariant': '/api/v2/shop/product-variants/58288-variant-0',
+          'images': [
+            {'path': 'http://img/a.jpg', 'type': 'main'},
+          ],
+          'price': 7127,
+          'originalPrice': 8000,
+        },
+      ],
+      'hydra:totalItems': 1,
+      'hydra:view': {
+        'hydra:next': '/api/v2/shop/products?page=2',
+      },
+    };
+  }
+
+  test('fetchProducts reads prices from the card list', () async {
+    String? requested;
     final client = ApiClient(
       httpClient: MockClient((request) async {
-        final path = request.url.path;
-        if (path == '/api/v2/shop/products') {
+        requested = request.url.toString();
+        if (request.url.path == '/api/v2/shop/product-cards') {
           return http.Response(
-            jsonEncode({
-              'hydra:member': [
-                {
-                  'code': '58288',
-                  'name': 'Maxi Cosi',
-                  'averageRating': 4.5,
-                  'createdAt': '2026-11-01T10:00:00+00:00',
-                  'defaultVariant':
-                      '/api/v2/shop/product-variants/58288-variant-0',
-                  'images': [
-                    {'path': 'http://img/a.jpg', 'type': 'main'},
-                  ],
-                },
-              ],
-              'hydra:totalItems': 1,
-              'hydra:view': {
-                'hydra:next': '/api/v2/shop/products?page=2',
-              },
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (path.endsWith('/product-variants/58288-variant-0')) {
-          return http.Response(
-            jsonEncode({'price': 7127, 'originalPrice': 8000}),
+            jsonEncode(productCollection()),
             200,
             headers: {'content-type': 'application/json'},
           );
@@ -52,12 +66,20 @@ void main() {
     );
 
     final repo = HttpCatalogRepository(client);
-    final result = await repo.fetchProducts(page: 1, itemsPerPage: 20);
+    final result = await repo.fetchProducts(
+      page: 1,
+      itemsPerPage: 6,
+      filter: 'newest',
+    );
 
+    expect(requested, contains('/api/v2/shop/product-cards'));
+    expect(requested, contains('filter=newest'));
+    expect(requested, contains('itemsPerPage=6'));
     expect(result, isA<Success>());
     final page = (result as Success).value;
     expect(page.items, hasLength(1));
     expect(page.items.first.code, '58288');
+    expect(page.items.first.name, 'Maxi Cosi');
     expect(page.items.first.priceGross, 7127);
     expect(page.items.first.originalPriceGross, 8000);
     expect(
@@ -78,21 +100,6 @@ void main() {
     final result = await repo.fetchProduct('nope');
     expect((result as Failure).error, isA<CatalogNotFoundFailure>());
   });
-
-  ApiClient clientWith(Map<String, Object> jsonByPath) {
-    return ApiClient(
-      httpClient: MockClient((request) async {
-        final body = jsonByPath[request.url.path];
-        if (body == null) return http.Response('not found', 404);
-        return http.Response(
-          jsonEncode(body),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-      baseUrl: 'http://example.test',
-    );
-  }
 
   test('fetchProduct parses defaultVariantCode from the defaultVariant IRI',
       () async {
