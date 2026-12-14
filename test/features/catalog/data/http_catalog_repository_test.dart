@@ -22,6 +22,7 @@ void main() {
                   'code': '58288',
                   'name': 'Maxi Cosi',
                   'averageRating': 4.5,
+                  'createdAt': '2026-11-01T10:00:00+00:00',
                   'defaultVariant':
                       '/api/v2/shop/product-variants/58288-variant-0',
                   'images': [
@@ -59,6 +60,10 @@ void main() {
     expect(page.items.first.code, '58288');
     expect(page.items.first.priceGross, 7127);
     expect(page.items.first.originalPriceGross, 8000);
+    expect(
+      page.items.first.createdAt,
+      DateTime.parse('2026-11-01T10:00:00+00:00'),
+    );
     expect(page.hasMore, isTrue);
   });
 

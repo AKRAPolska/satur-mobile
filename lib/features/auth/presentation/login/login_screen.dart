@@ -47,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: BlocConsumer<LoginCubit, LoginState>(
           listener: (context, state) {
             if (state is LoginSuccess) {
-              context.go('/products');
+              context.go('/home');
             }
           },
           builder: (context, state) {

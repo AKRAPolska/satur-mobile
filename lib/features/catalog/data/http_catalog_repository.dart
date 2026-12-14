@@ -100,6 +100,7 @@ final class HttpCatalogRepository implements CatalogRepository {
       averageRating: (map['averageRating'] as num?)?.toDouble(),
       priceGross: prices.$1,
       originalPriceGross: prices.$2,
+      createdAt: DateTime.tryParse(map['createdAt'] as String? ?? ''),
     );
   }
 

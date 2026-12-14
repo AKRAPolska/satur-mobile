@@ -4,7 +4,7 @@ import 'package:satur_app/core/theme/satur_colors.dart';
 
 enum CatalogTab { start, oferta, ulubione, koszyk, konto }
 
-/// 5-tab bottom nav per Stitch (incl. Konto). Unwired tabs are no-op.
+/// Bottom nav per Stitch: Start, Oferta, Ulubione, Koszyk, Konto.
 class CatalogBottomNav extends StatelessWidget {
   const CatalogBottomNav({
     super.key,
@@ -27,9 +27,8 @@ class CatalogBottomNav extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              // Start hidden for now — wired to /welcome and felt like logout.
+              _item(CatalogTab.start, Icons.home_outlined, 'Start'),
               _item(CatalogTab.oferta, Icons.storefront_outlined, 'Oferta'),
               _item(CatalogTab.ulubione, Icons.favorite_border, 'Ulubione'),
               _item(CatalogTab.koszyk, Icons.shopping_bag_outlined, 'Koszyk'),
@@ -44,10 +43,9 @@ class CatalogBottomNav extends StatelessWidget {
   Widget _item(CatalogTab tab, IconData icon, String label) {
     final selected = tab == active;
     final color = selected ? SaturColors.primary : SaturColors.onSurfaceVariant;
-    return InkWell(
-      onTap: () => onTap?.call(tab),
-      child: SizedBox(
-        width: 64,
+    return Expanded(
+      child: InkWell(
+        onTap: () => onTap?.call(tab),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

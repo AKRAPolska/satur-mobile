@@ -21,6 +21,7 @@ void main() {
           ),
         ),
         GoRoute(path: '/cart', builder: (_, _) => const Text('cart-page')),
+        GoRoute(path: '/home', builder: (_, _) => const Text('home-page')),
       ],
     );
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
@@ -30,5 +31,32 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('cart-page'), findsOneWidget);
+  });
+
+  testWidgets('Start tab navigates to /home', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, _) => Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: CatalogBottomNav(
+                active: CatalogTab.oferta,
+                onTap: (tab) => handleCatalogTabNavigation(context, tab),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(path: '/home', builder: (_, _) => const Text('home-page')),
+      ],
+    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('home-page'), findsOneWidget);
   });
 }

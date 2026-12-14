@@ -8,6 +8,7 @@ final class ProductSummary extends Equatable {
     this.averageRating,
     this.priceGross,
     this.originalPriceGross,
+    this.createdAt,
   });
 
   final String code;
@@ -16,6 +17,7 @@ final class ProductSummary extends Equatable {
   final double? averageRating;
   final int? priceGross;
   final int? originalPriceGross;
+  final DateTime? createdAt;
 
   bool get hasDiscount =>
       priceGross != null &&
@@ -37,5 +39,6 @@ final class ProductSummary extends Equatable {
         averageRating,
         priceGross,
         originalPriceGross,
+        createdAt,
       ];
 }

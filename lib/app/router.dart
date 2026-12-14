@@ -9,6 +9,8 @@ import 'package:satur_app/features/auth/presentation/account/account_screen.dart
 import 'package:satur_app/features/auth/presentation/login/login_cubit.dart';
 import 'package:satur_app/features/auth/presentation/login/login_screen.dart';
 import 'package:satur_app/features/cart/presentation/cart_screen.dart';
+import 'package:satur_app/features/catalog/presentation/home/home_cubit.dart';
+import 'package:satur_app/features/catalog/presentation/home/home_screen.dart';
 import 'package:satur_app/features/catalog/presentation/product_detail/product_detail_cubit.dart';
 import 'package:satur_app/features/catalog/presentation/product_detail/product_detail_screen.dart';
 import 'package:satur_app/features/catalog/presentation/product_list/product_list_cubit.dart';
@@ -57,6 +59,14 @@ GoRouter createRouter(AppDependencies deps) {
         builder: (context, state) => BlocProvider(
           create: (_) => JoinProgramCubit(deps.joinProgram),
           child: const JoinProgramScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (context, state) => BlocProvider(
+          create: (_) => HomeCubit(deps.catalogRepository),
+          child: const HomeScreen(),
         ),
       ),
       GoRoute(
